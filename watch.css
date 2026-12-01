@@ -6,3 +6,12 @@
 
 /* Date and elevation on the watch home screen */
 .statusbar>span:first-child{display:flex;flex-direction:column;gap:2px}.statusbar #watchDate{font-size:7px;color:#8da9bd;font-weight:500;letter-spacing:.35px}.home-altitude{display:block!important;margin-top:3px;color:#8fcbbf!important;font-size:7px!important}.home-altitude b{color:#b7f6e5;font-weight:700}
+
+/* Same marker language as the Basecamp terrain map */
+.watch-map-icon{background:transparent;border:0}
+.watch-map-pin{width:23px;height:23px;display:grid;place-items:center;border:2px solid #efffff;border-radius:50%;background:#159b79;color:#fff;font:800 9px Arial,sans-serif;box-shadow:0 0 0 4px #4dd4a238}
+.watch-map-pin.alert{width:27px;height:27px;background:#d94355;box-shadow:0 0 0 6px #ff64723b,0 0 16px #ff6472a0;animation:tgWatchPulse 1.5s infinite}
+.watch-map-pin.delayed{background:#c18a28;border-color:#ffe0a0;color:#171b20;box-shadow:0 0 0 4px #f4bb4930}
+.watch-map-pin.relay{border-radius:6px;background:#17618d;border-color:#9be0ff;box-shadow:0 0 0 3px #62a8ff2c}
+.watch-map-pin.gateway{width:27px;height:27px;border-radius:7px;background:#137457;border-color:#a6f5d6;box-shadow:0 0 0 4px #4dd4a233;font-size:7px}
+@keyframes tgWatchPulse{0%{box-shadow:0 0 0 0 #ff647260}70%{box-shadow:0 0 0 11px #ff647200}100%{box-shadow:0 0 0 0 #ff647200}}
