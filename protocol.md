@@ -48,3 +48,14 @@ All commands must return an acknowledgement with `command_id`, `accepted`, and `
 - DELIVERED: packet acknowledged at basecamp.
 
 Thresholds must be configurable based on actual reporting interval.
+
+
+## Live map on wearable
+The watch map uses the same topographic tile source configured by the basecamp deployment. Set `window.TG_MAP_CONFIG = { tileUrl, maxZoom, attribution }` before `watch.js` if the basecamp uses a non-default tile provider. The default is OpenTopoMap.
+
+The watch map consumes the same authenticated inbound event stream as telemetry:
+- `telemetry` with `location: { lat, lon, altitude_m, accuracy_m, fix_time }`
+- or `gps.update` / `location.update` with the same location object.
+- `tracking.position` may be broadcast by the server for the matching wearable device.
+
+The map shows the watch's own GPS marker and its recent breadcrumb trail. It does not invent a marker when no GPS fix exists. When GPS is stale, the server/client should mark the location stale and retain its timestamp rather than presenting it as live. The browser microsite is a UI prototype; physical watch GPS must be forwarded by firmware through the authenticated gateway. Map tiles require an internet connection unless a local/offline tile package is deployed.
