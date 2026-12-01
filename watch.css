@@ -15,3 +15,19 @@
 .watch-map-pin.relay{border-radius:6px;background:#17618d;border-color:#9be0ff;box-shadow:0 0 0 3px #62a8ff2c}
 .watch-map-pin.gateway{width:27px;height:27px;border-radius:7px;background:#137457;border-color:#a6f5d6;box-shadow:0 0 0 4px #4dd4a233;font-size:7px}
 @keyframes tgWatchPulse{0%{box-shadow:0 0 0 0 #ff647260}70%{box-shadow:0 0 0 11px #ff647200}100%{box-shadow:0 0 0 0 #ff647200}}
+
+/* Selected hiker telemetry panel: compact enough for the watch viewport */
+.selected-hiker{flex:0 0 auto;margin-top:6px;padding:7px 8px;border:1px solid #36536a;border-radius:8px;background:linear-gradient(145deg,#10283d,#091a2a);box-shadow:inset 0 1px #ffffff0a}
+.selected-hiker-head{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:6px}
+.selected-hiker-head>b{font-size:9px;letter-spacing:.4px;color:#e8f7ff}
+.hiker-state{font-size:7px;font-weight:800;padding:3px 5px;border-radius:4px;background:#174b3d;color:#8ff2c8}
+.hiker-state.delayed{background:#55431c;color:#ffdb82}
+.hiker-state.alert{background:#5b2432;color:#ff9baa}
+.hiker-state.offline{background:#303b48;color:#b8c5d1}
+.selected-hiker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.selected-hiker-grid>div{min-width:0;padding:4px 5px;background:#071827;border:1px solid #233e54;border-radius:5px}
+.selected-hiker-grid small,.selected-hiker-grid b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.selected-hiker-grid small{font-size:6px;color:#829fb4;letter-spacing:.25px}
+.selected-hiker-grid b{font:700 9px Arial,sans-serif;color:#e7f8ff;margin-top:3px}
+.selected-hiker-foot{display:flex;justify-content:space-between;gap:5px;margin-top:5px;color:#83a6b9;font-size:6px}
+.map-screen .note{padding-top:5px}
