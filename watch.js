@@ -2,8 +2,77 @@ const $=s=>document.querySelector(s);const screens=[...document.querySelectorAll
 document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openScreen(b.dataset.open)));document.querySelectorAll("[data-home]").forEach(b=>b.addEventListener("click",()=>openScreen("home")));
 const time=()=>new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false});const dateLabel=()=>new Date().toLocaleDateString("id-ID",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase();function updateClock(){ $("#watchTime").textContent=time(); $("#watchDate").textContent=dateLabel(); }setInterval(updateClock,1000);updateClock();
 
-const watchMapLayers={};function initWatchMap(){if(watchMap||!window.L)return;const cfg=window.TG_MAP_CONFIG||{};watchMap=L.map("watchMap",{zoomControl:false,attributionControl:true}).setView([-7.925,112.455],13);L.control.zoom({position:"bottomleft"}).addTo(watchMap);watchMapLayers.topo=L.tileLayer(cfg.topoUrl||"https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Tiles © OpenTopoMap'});watchMapLayers.street=L.tileLayer(cfg.streetUrl||"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});watchMapLayers.satellite=L.tileLayer(cfg.satelliteUrl||"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Tiles © Esri"});watchMapLayers.street.addTo(watchMap);document.querySelectorAll("[data-watch-layer]").forEach(btn=>btn.addEventListener("click",()=>{const key=btn.dataset.watchLayer;Object.entries(watchMapLayers).forEach(([name,layer])=>{if(watchMap.hasLayer(layer))watchMap.removeLayer(layer);if(name===key)layer.addTo(watchMap);});document.querySelectorAll("[data-watch-layer]").forEach(x=>x.classList.toggle("active",x===btn));}));myTrail=L.polyline([],{color:"#52d9b2",weight:3,opacity:.9,dashArray:"7 7"}).addTo(watchMap);if(lastGps)applyWatchGps(lastGps);}
-function applyWatchGps(g){if(!g)return;const lat=Number(g.lat??g.latitude),lon=Number(g.lon??g.lng??g.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return;const point=[lat,lon];lastGps={...g,lat,lon};$("#mapLat").textContent=lat.toFixed(5);$("#mapLon").textContent=lon.toFixed(5);const altitude=g.altitude_m??g.altitude;$("#mapAlt").textContent=altitude!=null?Math.round(altitude)+" mdpl":"--";$("#alt").textContent=altitude!=null?Math.round(altitude)+" mdpl":"-- mdpl";$("#homeAltitude").textContent=altitude!=null?Math.round(altitude)+" mdpl":"-- mdpl";$("#lat").textContent=lat.toFixed(6);$("#lon").textContent=lon.toFixed(6);const fixTime=g.fix_time||g.timestamp||new Date().toISOString();$("#mapUpdated").textContent="GPS "+new Date(fixTime).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});$("#gpsAge").textContent=new Date(fixTime).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});$("#mapStatus").textContent="POSISI GPS TERBARU";$("#mapLiveState").textContent="GPS LIVE";$("#mapLiveState").style.color="#72e6b9";$(".map-overlay")?.classList.add("live");if(!watchMap)initWatchMap();if(watchMap){if(!myMarker){const icon=L.divIcon({className:"",html:'<div class="watch-hiker-marker"></div>',iconSize:[19,19],iconAnchor:[9,9]});myMarker=L.marker(point,{icon,title:"Posisi smartwatch"}).addTo(watchMap).bindTooltip("POSISI SAYA",{direction:"top"});}else myMarker.setLatLng(point);const prev=trailPoints[trailPoints.length-1];if(!prev||prev[0]!==lat||prev[1]!==lon){trailPoints.push(point);if(trailPoints.length>300)trailPoints.shift();myTrail.setLatLngs(trailPoints);}watchMap.setView(point,15);}}
+const watchMapLayers={},watcherMarkers={},watcherTrails={};let watchMapReady=false;
+const BASECAMP_DEMO_HIKERS=[
+{id:"TG-017",pos:[-7.932,112.444],status:"LIVE",kind:"",label:"P1"},
+{id:"TG-008",pos:[-7.918,112.448],status:"DELAYED",kind:"delayed",label:"P2"},
+{id:"TG-024",pos:[-7.925,112.455],status:"ALERT",kind:"alert",label:"P3"},
+{id:"TG-031",pos:[-7.941,112.438],status:"LIVE",kind:"",label:"P4"},
+{id:"TG-032",pos:[-7.936,112.442],status:"LIVE",kind:"",label:"P5"},
+{id:"TG-033",pos:[-7.929,112.452],status:"DELAYED",kind:"delayed",label:"P6"},
+{id:"TG-034",pos:[-7.921,112.457],status:"LIVE",kind:"",label:"P7"},
+{id:"TG-035",pos:[-7.913,112.469],status:"LIVE",kind:"",label:"P8"},
+{id:"TG-036",pos:[-7.905,112.477],status:"LIVE",kind:"",label:"P9"}
+];
+const BASECAMP_DEMO_RELAYS=[{id:"R-01",pos:[-7.939,112.438]},{id:"R-02",pos:[-7.930,112.449]},{id:"R-03",pos:[-7.919,112.461]},{id:"R-04",pos:[-7.908,112.474]}];
+const BASECAMP_DEMO_GATEWAY={id:"BASECAMP GW",pos:[-7.947,112.425]};
+function watchIcon(kind,label){return L.divIcon({className:"watch-map-icon",html:'<div class="watch-map-pin '+kind+'">'+label+'</div>',iconSize:[25,25],iconAnchor:[12,12]});}
+function initWatchMap(){
+ if(watchMap||!window.L)return;
+ const cfg=window.TG_MAP_CONFIG||{};
+ watchMap=L.map("watchMap",{zoomControl:false,attributionControl:true,preferCanvas:true}).setView([-7.925,112.455],13);
+ L.control.zoom({position:"bottomleft"}).addTo(watchMap);
+ watchMapLayers.topo=L.tileLayer(cfg.topoUrl||"https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:17,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Tiles © OpenTopoMap'});
+ watchMapLayers.street=L.tileLayer(cfg.streetUrl||"https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+ watchMapLayers.satellite=L.tileLayer(cfg.satelliteUrl||"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Tiles © Esri"});
+ watchMapLayers.topo.addTo(watchMap);
+ document.querySelectorAll("[data-watch-layer]").forEach(btn=>btn.addEventListener("click",()=>{const key=btn.dataset.watchLayer;Object.entries(watchMapLayers).forEach(([name,layer])=>{if(watchMap.hasLayer(layer))watchMap.removeLayer(layer);if(name===key)layer.addTo(watchMap);});document.querySelectorAll("[data-watch-layer]").forEach(x=>x.classList.toggle("active",x===btn));}));
+ const route=[[-7.947,112.425],[-7.941,112.438],[-7.933,112.444],[-7.929,112.452],[-7.921,112.457],[-7.913,112.469],[-7.905,112.477]];
+ L.polyline(route,{color:"#52d9b2",weight:2,opacity:.85,dashArray:"5 6"}).addTo(watchMap);
+ L.polyline(route.slice(2,5),{color:"#ff6472",weight:3,opacity:.8}).addTo(watchMap);
+ BASECAMP_DEMO_HIKERS.forEach(h=>{
+  const marker=L.marker(h.pos,{icon:watchIcon(h.kind,h.kind==="alert"?"!":"H"),title:h.id}).addTo(watchMap).bindTooltip(h.id+" · "+h.status,{direction:"top"});
+  watcherMarkers[h.id]=marker;
+  watcherTrails[h.id]=L.polyline([],{color:h.kind==="alert"?"#ff6472":h.kind==="delayed"?"#e8b34f":"#52d9b2",weight:2,opacity:.7,dashArray:"4 5"}).addTo(watchMap);
+ });
+ BASECAMP_DEMO_RELAYS.forEach(r=>L.marker(r.pos,{icon:watchIcon("relay","R"),title:r.id}).addTo(watchMap).bindTooltip(r.id+" · LoRa relay"));
+ L.marker(BASECAMP_DEMO_GATEWAY.pos,{icon:watchIcon("gateway","GW"),title:BASECAMP_DEMO_GATEWAY.id}).addTo(watchMap).bindTooltip("BASECAMP GATEWAY");
+ L.circle([-7.925,112.455],{radius:280,color:"#ff6472",weight:1,fillColor:"#ff6472",fillOpacity:.06,dashArray:"4 5"}).addTo(watchMap);
+ const bounds=L.latLngBounds([...BASECAMP_DEMO_HIKERS.map(h=>h.pos),...BASECAMP_DEMO_RELAYS.map(r=>r.pos),BASECAMP_DEMO_GATEWAY.pos]);
+ watchMap.fitBounds(bounds.pad(.12),{padding:[8,8],maxZoom:14});
+ watchMapReady=true;
+ if(lastGps)applyWatchGps(lastGps);
+}
+function applyWatchGps(g){
+ if(!g)return;
+ const lat=Number(g.lat??g.latitude),lon=Number(g.lon??g.lng??g.longitude);
+ if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return;
+ const point=[lat,lon],deviceId=g.device_id||g.hiker_id||"TG-024";
+ lastGps={...g,lat,lon,device_id:deviceId};
+ if(deviceId==="TG-024"){
+  $("#mapLat").textContent=lat.toFixed(5);$("#mapLon").textContent=lon.toFixed(5);
+  const altitude=g.altitude_m??g.altitude;
+  $("#mapAlt").textContent=altitude!=null?Math.round(altitude)+" mdpl":"--";
+  $("#alt").textContent=altitude!=null?Math.round(altitude)+" mdpl":"-- mdpl";
+  $("#homeAltitude").textContent=altitude!=null?Math.round(altitude)+" mdpl":"-- mdpl";
+  $("#lat").textContent=lat.toFixed(6);$("#lon").textContent=lon.toFixed(6);
+  const fixTime=g.fix_time||g.timestamp||new Date().toISOString();
+  $("#mapUpdated").textContent="GPS "+new Date(fixTime).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  $("#gpsAge").textContent=new Date(fixTime).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  $("#mapStatus").textContent="POSISI TG-024 DIPERBARUI";$("#mapLiveState").textContent="GPS LIVE";$("#mapLiveState").style.color="#72e6b9";$(".map-overlay")?.classList.add("live");
+ }
+ if(!watchMap)initWatchMap();
+ const marker=watcherMarkers[deviceId];
+ if(marker){
+  const from=marker.getLatLng(),start=performance.now(),duration=700;
+  function move(now){const t=Math.min(1,(now-start)/duration);marker.setLatLng([from.lat+(lat-from.lat)*t,from.lng+(lon-from.lng)*t]);if(t<1)requestAnimationFrame(move);}
+  requestAnimationFrame(move);
+  const trail=watcherTrails[deviceId];if(trail){const pts=trail.getLatLngs();pts.push(point);if(pts.length>80)pts.shift();trail.setLatLngs(pts);}
+ }else if(deviceId==="TG-024"&&!myMarker){
+  myMarker=L.marker(point,{icon:watchIcon("","H"),title:"Posisi smartwatch"}).addTo(watchMap);
+ }else if(deviceId==="TG-024"&&myMarker)myMarker.setLatLng(point);
+ if(deviceId==="TG-024"&&watchMap)watchMap.panTo(point,{animate:true,duration:.5});
+}
 const DEVICE_ID="TG-024";
 let demoTimer=null,demoIndex=0;
 const demoRoute=[[-7.9320,112.4440],[-7.9314,112.4448],[-7.9307,112.4455],[-7.9300,112.4462],[-7.9292,112.4470],[-7.9285,112.4478]];
@@ -16,7 +85,7 @@ $("#watchChatForm").addEventListener("submit",e=>{e.preventDefault();const input
 let holdTimer,holdStarted=false;const sos=$("#sosConfirm");function beginHold(){holdStarted=true;sos.textContent="KEEP HOLDING...";holdTimer=setTimeout(()=>{const p={type:"sos.trigger",device_id:DEVICE_ID,event_id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),timestamp:new Date().toISOString(),source:"manual"};const sent=emit(p);$("#sosResult").textContent=sent?"SOS sent to connected transport; awaiting ACK.":"SOS prepared in demo UI. No gateway transport connected.";sos.textContent=sent?"SOS SENT":"SOS DEMO REQUESTED";},2000);}function cancelHold(){if(holdTimer)clearTimeout(holdTimer);if(holdStarted&&sos.textContent==="KEEP HOLDING...")sos.textContent="HOLD 2 SEC TO SEND";holdStarted=false;}sos.addEventListener("pointerdown",beginHold);["pointerup","pointerleave","pointercancel"].forEach(ev=>sos.addEventListener(ev,cancelHold));
 $("#callRequest").addEventListener("click",()=>{const p={type:"call.request",device_id:DEVICE_ID,request_id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),target:"basecamp",mode:"voice",timestamp:new Date().toISOString()};const sent=emit(p);$("#callResult").textContent=sent?"Call request sent. Waiting for basecamp to establish a voice path.":"Call request prepared in demo UI. No voice transport is connected.";});
 $("#syncBtn").addEventListener("click",()=>{const sent=emit({type:"telemetry.request",device_id:DEVICE_ID,timestamp:new Date().toISOString()});$("#serverState").textContent=sent?"CONNECTED":"DEMO MODE";$("#lastPacket").textContent=time();});
-window.addEventListener("trailguard:inbound",e=>{const m=e.detail||{};if(m.type==="gateway.ping"){emit({type:"gateway.pong",device_id:DEVICE_ID,timestamp:new Date().toISOString(),device_state:"online"});$("#connection").textContent="CONNECTED · SIM GATEWAY";$("#serverState").textContent="GATEWAY LINKED";} if(m.type==="tracking.position"&&(m.device_id===DEVICE_ID||m.device_id==="TG-024"))applyWatchGps(m.location||m.gps||m);if(m.type==="gps.update"||m.type==="location.update")applyWatchGps(m.location||m.gps||m);if(m.type==="chat.message"&&(!m.device_id||m.device_id===DEVICE_ID)){const row=document.createElement("div");row.className="bubble incoming";const meta=document.createElement("small");meta.textContent=(m.sender||"BASECAMP")+" · "+time();const p=document.createElement("p");p.textContent=m.text||"";row.append(meta,p);$("#watchChat").append(row);$("#unread").textContent="NEW";}if(m.type==="sos.ack")$("#sosResult").textContent=m.accepted?"Basecamp acknowledged SOS.":"SOS rejected: "+(m.reason||"unknown");if(m.type==="call.status")$("#callResult").textContent=m.status||"Call status updated.";if(m.type==="telemetry"){if(m.location||m.gps)applyWatchGps(m.location||m.gps);$("#hr").textContent=m.vitals?.heart_rate_bpm??"--";$("#temp").textContent=m.vitals?.body_temperature_c??"--";$("#oxygen").textContent=(m.vitals?.spo2_pct??"--")+" %";$("#weather").textContent=m.environment?.weather_label||m.environment?.weather||"Tidak tersedia";$("#motionState").textContent=(m.motion?.state||"UNKNOWN").toUpperCase();$("#motionVal").textContent=(m.motion?.accel_magnitude_g??"--")+" g";$("#battery").textContent=(m.battery_pct??"--")+"%";}});
+window.addEventListener("trailguard:inbound",e=>{const m=e.detail||{};if(m.type==="gateway.ping"){emit({type:"gateway.pong",device_id:DEVICE_ID,timestamp:new Date().toISOString(),device_state:"online"});$("#connection").textContent="CONNECTED · SIM GATEWAY";$("#serverState").textContent="GATEWAY LINKED";} if(m.type==="tracking.position"||m.type==="gps.update"||m.type==="location.update")applyWatchGps({...((m.location||m.gps)||m),device_id:m.device_id||DEVICE_ID});if(m.type==="telemetry"&&(m.location||m.gps))applyWatchGps({...((m.location||m.gps)),device_id:m.device_id||DEVICE_ID});if(m.type==="chat.message"&&(!m.device_id||m.device_id===DEVICE_ID)){const row=document.createElement("div");row.className="bubble incoming";const meta=document.createElement("small");meta.textContent=(m.sender||"BASECAMP")+" · "+time();const p=document.createElement("p");p.textContent=m.text||"";row.append(meta,p);$("#watchChat").append(row);$("#unread").textContent="NEW";}if(m.type==="sos.ack")$("#sosResult").textContent=m.accepted?"Basecamp acknowledged SOS.":"SOS rejected: "+(m.reason||"unknown");if(m.type==="call.status")$("#callResult").textContent=m.status||"Call status updated.";if(m.type==="telemetry"){if(m.location||m.gps)applyWatchGps(m.location||m.gps);$("#hr").textContent=m.vitals?.heart_rate_bpm??"--";$("#temp").textContent=m.vitals?.body_temperature_c??"--";$("#oxygen").textContent=(m.vitals?.spo2_pct??"--")+" %";$("#weather").textContent=m.environment?.weather_label||m.environment?.weather||"Tidak tersedia";$("#motionState").textContent=(m.motion?.state||"UNKNOWN").toUpperCase();$("#motionVal").textContent=(m.motion?.accel_magnitude_g??"--")+" g";$("#battery").textContent=(m.battery_pct??"--")+"%";}});
 
 /* Announce wearable presence to the local simulated gateway. */
 setTimeout(()=>emit({type:"wearable.hello",device_id:DEVICE_ID,timestamp:new Date().toISOString(),device_state:"online"}),700);
