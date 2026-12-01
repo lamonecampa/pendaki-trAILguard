@@ -74,7 +74,8 @@ function applyWatchGps(g){
  const lat=Number(g.lat??g.latitude),lon=Number(g.lon??g.lng??g.longitude);
  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return;
  const point=[lat,lon],deviceId=g.device_id||g.hiker_id||"TG-024";
- lastGps={...g,lat,lon,device_id:deviceId};\n if(hikerTelemetry[deviceId]){hikerTelemetry[deviceId].lat=lat;hikerTelemetry[deviceId].lon=lon;if(g.altitude_m!=null||g.altitude!=null)hikerTelemetry[deviceId].altitude_m=Number(g.altitude_m??g.altitude);if(selectedHikerId===deviceId)renderSelectedHiker();}
+ lastGps={...g,lat,lon,device_id:deviceId};
+ if(hikerTelemetry[deviceId]){hikerTelemetry[deviceId].lat=lat;hikerTelemetry[deviceId].lon=lon;if(g.altitude_m!=null||g.altitude!=null)hikerTelemetry[deviceId].altitude_m=Number(g.altitude_m??g.altitude);if(selectedHikerId===deviceId)renderSelectedHiker();}
  if(deviceId==="TG-024"){
   $("#mapLat").textContent=lat.toFixed(5);$("#mapLon").textContent=lon.toFixed(5);
   const altitude=g.altitude_m??g.altitude;
