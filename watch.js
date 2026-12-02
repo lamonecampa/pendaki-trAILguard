@@ -77,9 +77,7 @@ function applyWatchGps(g){
  lastGps={...g,lat,lon,device_id:deviceId};
  if(hikerTelemetry[deviceId]){hikerTelemetry[deviceId].lat=lat;hikerTelemetry[deviceId].lon=lon;if(g.altitude_m!=null||g.altitude!=null)hikerTelemetry[deviceId].altitude_m=Number(g.altitude_m??g.altitude);if(selectedHikerId===deviceId)renderSelectedHiker();}
  if(deviceId==="TG-024"){
-  $("#mapLat").textContent=lat.toFixed(5);$("#mapLon").textContent=lon.toFixed(5);
   const altitude=g.altitude_m??g.altitude;
-  $("#mapAlt").textContent=altitude!=null?Math.round(altitude)+" mdpl":"--";
   $("#alt").textContent=altitude!=null?Math.round(altitude)+" mdpl":"-- mdpl";
   $("#homeAltitude").textContent=altitude!=null?Math.round(altitude)+" mdpl":"-- mdpl";
   $("#lat").textContent=lat.toFixed(6);$("#lon").textContent=lon.toFixed(6);
