@@ -21,6 +21,31 @@
 <section class="screen" data-screen="gps"><div class="screen-head"><button class="back" data-home>‹</button><b>MY LOCATION</b><span class="live">GPS</span></div><div class="gps-cross">⌖</div><strong class="gps-status" id="gpsStatus">GPS FIX AVAILABLE</strong><div class="coord"><small>LATITUDE</small><b id="lat">--</b><small>LONGITUDE</small><b id="lon">--</b><small>ALTITUDE / MDPL</small><b id="alt">-- mdpl</b><small>OXYGEN / SpO₂</small><b id="oxygen">-- %</b><small>CUACA</small><b id="weather">Menunggu data</b><small>GPS FIX</small><b id="gpsAge">--</b></div><div class="note">Ketinggian berasal dari GPS/barometer. SpO₂ memerlukan sensor oksigen darah; cuaca memerlukan sensor lingkungan atau layanan cuaca. Nilai demo diberi label DEMO.</div></section>
 <section class="screen" data-screen="chat"><div class="screen-head"><button class="back" data-home>‹</button><b>BASECAMP CHAT</b><span class="live">CHAT</span></div><div class="chat-list" id="watchChat"><div class="bubble incoming"><small>BASECAMP · 12:30</small><p>Tim standby. Bagaimana kondisi Anda?</p></div><div class="bubble outgoing"><small>YOU · 12:31</small><p>Kondisi aman, melanjutkan jalur.</p></div></div><form class="chat-form" id="watchChatForm"><input id="watchChatInput" maxlength="180" placeholder="Ketik pesan..."><button>➤</button></form><div class="note">Pesan akan dikirim ke basecamp saat transport gateway terhubung.</div></section>
 <section class="screen" data-screen="sos"><div class="screen-head"><button class="back" data-home>‹</button><b>EMERGENCY SOS</b></div><div class="sos-icon">!</div><h2>Need help?</h2><p class="sos-copy">Kirim sinyal darurat dan lokasi terakhir ke basecamp.</p><button class="sos-confirm" id="sosConfirm">HOLD 2 SEC TO SEND</button><div id="sosResult" class="sos-result">Belum ada permintaan SOS.</div><div class="note">Gunakan hanya saat keadaan darurat. Gateway akan memberi acknowledgement jika pesan diterima.</div></section>
-<section class="screen" data-screen="call"><div class="screen-head"><button class="back" data-home>‹</button><b>CALL BASECAMP</b></div><div class="call-icon">☎</div><h2>Voice connection</h2><p class="sos-copy">Minta basecamp membuka sesi komunikasi suara.</p><div class="call-target">BASECAMP RESCUE DESK</div><button class="call-button" id="callRequest">CALL BASECAMP</button><div id="callResult" class="sos-result">Voice path not connected.</div><div class="group-call-card"><div class="group-call-title"><b>GROUP RESCUE CHANNEL</b><span>9 HIKERS</span></div><p>Panggil seluruh pendaki untuk koordinasi dan komunikasi kelompok.</p><button class="group-call-button" id="groupCallRequest">◉ PANGGIL SEMUA PENDAKI</button><div class="group-call-actions"><button id="groupCallJoin" type="button" hidden>GABUNG</button><button id="groupCallLeave" type="button" hidden>AKHIRI</button></div><div id="groupCallResult" class="group-call-status">Kanal grup belum aktif.</div></div><div class="note">Tombol mengirim undangan grup melalui server. Audio dua arah memerlukan layanan WebRTC/VoIP dan gateway audio yang aktif.</div></section>
+<section class="screen call-screen" data-screen="call">
+<div class="screen-head"><button class="back" data-home>‹</button><b>KOMUNIKASI SUARA</b><span class="live">CALL</span></div>
+<div class="call-hero"><div class="call-icon">☎</div><div><h2>Rescue Voice Link</h2><p>Pilih Basecamp atau pendaki yang ingin dihubungi.</p></div></div>
+<div class="call-target"><span class="call-target-icon">⌂</span><span><b>BASECAMP RESCUE DESK</b><small>Operator pusat koordinasi</small></span><button class="mini-call" id="callRequest" aria-label="Panggil Basecamp">☎</button></div>
+<div id="callResult" class="call-feedback">Belum ada panggilan aktif.</div>
+<div class="call-section-heading"><b>PANGGIL PENDAKI</b><small>Komunikasi satu lawan satu</small></div>
+<div class="individual-call-grid" id="individualCallGrid">
+<button type="button" data-call-hiker="TG-017"><b>TG-017</b><small>P1</small><span>☎</span></button>
+<button type="button" data-call-hiker="TG-008"><b>TG-008</b><small>P2</small><span>☎</span></button>
+<button type="button" data-call-hiker="TG-024"><b>TG-024</b><small>P3 · ALERT</small><span>☎</span></button>
+<button type="button" data-call-hiker="TG-031"><b>TG-031</b><small>P4</small><span>☎</span></button>
+<button type="button" data-call-hiker="TG-032"><b>TG-032</b><small>P5</small><span>☎</span></button>
+<button type="button" data-call-hiker="TG-033"><b>TG-033</b><small>P6 · DELAYED</small><span>☎</span></button>
+<button type="button" data-call-hiker="TG-034"><b>TG-034</b><small>P7</small><span>☎</span></button>
+<button type="button" data-call-hiker="TG-035"><b>TG-035</b><small>P8</small><span>☎</span></button>
+<button type="button" data-call-hiker="TG-036"><b>TG-036</b><small>P9</small><span>☎</span></button>
+</div>
+<div class="group-call-card">
+<div class="group-call-title"><b>GROUP RESCUE CHANNEL</b><span>9 HIKERS</span></div>
+<p>Mulai panggilan suara untuk seluruh pendaki terdaftar.</p>
+<button class="group-call-button" id="groupCallRequest">◉ PANGGIL SEMUA PENDAKI</button>
+<div class="group-call-actions"><button id="groupCallJoin" type="button" hidden>GABUNG</button><button id="groupCallLeave" type="button" hidden>AKHIRI PANGGILAN</button></div>
+<div id="groupCallResult" class="group-call-status">Kanal grup belum aktif.</div>
+</div>
+<div class="note">Panggilan suara memerlukan gateway IP dan layanan WebRTC/VoIP aktif. LoRa digunakan untuk signaling dan pesan darurat, bukan streaming audio.</div>
+</section>
 <section class="screen" data-screen="device"><div class="screen-head"><button class="back" data-home>‹</button><b>DEVICE STATUS</b></div><div class="device-info"><div><small>DEVICE ID</small><b>TG-024</b></div><div><small>NETWORK</small><b>LoRa · Multi-Hop</b></div><div><small>BATTERY</small><b>78%</b></div><div><small>LAST PACKET</small><b id="lastPacket">12:34:00</b></div><div><small>SERVER</small><b id="serverState">DEMO MODE</b></div><div><small>FIRMWARE</small><b>Adapter required</b></div></div><button class="secondary-button" id="syncBtn">SYNC / SEND CHECK-IN</button><button class="secondary-button" id="demoFeedToggle" type="button">START LIVE DEMO FEED</button><div class="note">Hardware integration is performed by firmware and gateway, not browser JavaScript.</div></section>
 </main><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="bridge.js"></script><script src="watch.js"></script></body></html>
