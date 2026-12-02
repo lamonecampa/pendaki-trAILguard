@@ -59,3 +59,14 @@ The watch map consumes the same authenticated inbound event stream as telemetry:
 - `tracking.position` may be broadcast by the server for the matching wearable device.
 
 The map shows the watch's own GPS marker and its recent breadcrumb trail. It does not invent a marker when no GPS fix exists. When GPS is stale, the server/client should mark the location stale and retain its timestamp rather than presenting it as live. The browser microsite is a UI prototype; physical watch GPS must be forwarded by firmware through the authenticated gateway. Map tiles require an internet connection unless a local/offline tile package is deployed.
+
+
+## Group voice call (all hikers)
+A wearable or Basecamp may request a group call. The server must fan out an invitation to all authorized active hiking devices; do not rely on a browser-local broadcast for remote devices.
+
+Request:
+`{"type":"group.call.request","call_id":"unique-id","device_id":"TG-024","initiator_id":"TG-024","target":"all_hikers","recipient_ids":["TG-017","TG-008","TG-024","TG-031","TG-032","TG-033","TG-034","TG-035","TG-036"],"mode":"voice","timestamp":"ISO-8601"}`
+
+Server fan-out invitation: `group.call.invite` with the same `call_id` and recipient IDs. Each wearable responds with `group.call.join` or `group.call.leave`. The server broadcasts `group.call.participant`, `group.call.started`, and `group.call.ended` events to all participants. Authenticate the initiator, authorize the recipient group, rate-limit requests, and persist call audit events.
+
+**Important:** these messages implement call signaling only. Actual two-way group audio requires a WebRTC media service (preferably an SFU), signaling/ICE/TURN configuration, microphone/speaker hardware and permissions, plus a gateway/server path that bridges LoRa users to the IP audio service. LoRa telemetry alone cannot carry a practical multi-party voice call. The UI must not claim that audio is connected until the media service confirms it.
