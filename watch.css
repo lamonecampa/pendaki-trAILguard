@@ -25,3 +25,34 @@
 .group-call-actions button{flex:1;height:29px;border:1px solid #3c7583;border-radius:6px;background:#173b50;color:#d9f8ff;font-size:8px;font-weight:800}
 .group-call-actions button[hidden]{display:none}
 .group-call-status{font-size:7px;line-height:1.4;color:#89b6c4;margin-top:7px;min-height:10px}
+
+/* Compact smartwatch voice menu */
+.call-screen{gap:0;overflow-y:auto;overflow-x:hidden;padding-right:2px;scrollbar-width:thin;scrollbar-color:#31566c transparent}
+.call-screen .screen-head{position:sticky;top:0;z-index:3;flex:0 0 28px;background:#0c1d2d}
+.call-hero{display:flex;align-items:center;gap:10px;padding:8px 3px 7px}
+.call-hero .call-icon{font-size:25px;line-height:1;margin:0;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#153d55;color:#8edcff}
+.call-hero h2{font-size:12px;text-align:left;margin:0 0 3px}
+.call-hero p{font-size:8px;color:#91aabd;line-height:1.3;margin:0}
+.call-screen .call-target{display:flex;align-items:center;gap:8px;padding:7px 8px;margin:0 0 4px;text-align:left}
+.call-target-icon{width:25px;height:25px;display:grid;place-items:center;border-radius:7px;background:#164c53;color:#9bf0d9;font-size:15px}
+.call-screen .call-target span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:3px}
+.call-screen .call-target b{font-size:8px}
+.call-screen .call-target small{font-size:7px;color:#8faabc}
+.mini-call{width:29px;height:27px;border:1px solid #2c8d83;border-radius:7px;background:#126d68;color:#eafffa;font-size:14px}
+.call-feedback{font-size:7px;color:#9bc6d1;min-height:16px;padding:3px 2px}
+.call-section-heading{display:flex;align-items:baseline;justify-content:space-between;margin:5px 1px 6px}
+.call-section-heading b{font-size:8px;letter-spacing:.6px;color:#e5f5ff}
+.call-section-heading small{font-size:6px;color:#7f9caf}
+.individual-call-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.individual-call-grid button{min-width:0;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:6px 7px 5px;border:1px solid #294b64;border-radius:7px;background:linear-gradient(145deg,#142e45,#0d2033);color:#e8f7ff;text-align:left}
+.individual-call-grid button b{font-size:8px;letter-spacing:.2px}
+.individual-call-grid button small{font-size:6px;color:#83a4b9}
+.individual-call-grid button span{position:absolute;right:6px;top:8px;color:#70ddc6;font-size:12px}
+.individual-call-grid button[data-call-hiker="TG-024"]{border-color:#a54c61}
+.individual-call-grid button[data-call-hiker="TG-033"]{border-color:#987b3c}
+.individual-call-grid button.selected{border-color:#62e4c4;background:#12463f;box-shadow:0 0 0 1px #62e4c455}
+.call-screen .group-call-card{margin-top:8px;padding:8px}
+.call-screen .group-call-card p{font-size:7px;margin:5px 0}
+.call-screen .group-call-button{height:34px;font-size:8px}
+.call-screen .group-call-status{font-size:6px}
+.call-screen>.note{font-size:6px;line-height:1.3;padding:6px 1px 4px}
