@@ -101,3 +101,9 @@
 .watch-ai-insight{margin-top:12px;padding:10px;border:1px solid #2a4b61;border-radius:9px;background:#0d2032}.watch-ai-insight>b{font-size:8px;letter-spacing:.8px;color:#79d9cb}.watch-ai-insight>div{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:8px}.watch-ai-insight>div span{color:#86a1b5}.watch-ai-insight>div strong{font-size:8px}.watch-ai-insight>small{display:block;margin-top:9px;color:#8da7bb;font-size:7px;line-height:1.5}
 .safety-check-icon{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;margin:25px auto 12px;background:#16483f;color:#82f0c9;font-size:27px}.screen[data-screen="safety"] h2{text-align:center;font-size:17px}.screen[data-screen="safety"]>p{text-align:center;color:#a8bdca;font-size:10px;line-height:1.6}.watch-safety-evidence{padding:10px;margin:12px 0;border:1px solid #29445b;border-radius:8px;background:#102438;color:#b7cad9;font-size:8px;line-height:1.6}.watch-safety-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.watch-safety-actions button{padding:12px 5px;border:1px solid #2e8b6c;border-radius:8px;background:#124b3e;color:#d8fff1;font-size:9px;font-weight:800}.watch-safety-actions button:last-child{border-color:#9b4653;background:#612b37;color:#fff0f1}#watchSafetyResult{display:block;text-align:center;color:#8bb3c2;font-size:8px;margin-top:8px}
 @media(max-width:300px){.watch-ai-card{padding:8px}.watch-ai-card>strong{font-size:9px}.watch-ai-insight{padding:8px}}
+
+/* Keep expanded AI panels usable within the compact wearable viewport. */
+.screen[data-screen="home"],.screen[data-screen="activity"],.screen[data-screen="safety"]{overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
+.screen[data-screen="home"] .home-grid{margin:9px 0 8px;gap:7px}
+.screen[data-screen="home"] .home-grid button{height:62px}
+.screen[data-screen="home"] .home-footer{margin-top:8px}
