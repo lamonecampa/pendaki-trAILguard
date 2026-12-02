@@ -15,3 +15,13 @@
 .map-screen #selectedHikerPanel .selected-hiker-foot{display:flex!important;justify-content:space-between;gap:5px;margin-top:4px;font-size:5.5px!important;line-height:1.2;color:#83a6b9;white-space:nowrap;overflow:hidden}
 .map-screen>.note{flex:0 0 auto;margin:3px 0 0;padding:3px 1px 0;font-size:6px!important;line-height:1.25;color:#718ba0}
 @media(max-height:470px){.map-screen #selectedHikerPanel{max-height:100px;padding:5px}.map-screen #selectedHikerPanel .selected-hiker-grid>div{padding:3px 4px}.map-screen .watch-map-wrap{min-height:90px}}
+
+.group-call-card{margin-top:12px;padding:10px;border:1px solid #31536b;border-radius:10px;background:linear-gradient(145deg,#10283d,#091a2a)}
+.group-call-title{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:8px;letter-spacing:.5px;color:#dff5ff}
+.group-call-title span{font-size:7px;color:#7ce3c5;border:1px solid #286d62;padding:3px 5px;border-radius:4px}
+.group-call-card p{font-size:8px;line-height:1.4;color:#91aabd;margin:7px 0}
+.group-call-button{width:100%;height:39px;border:1px solid #2d8e91;border-radius:8px;background:linear-gradient(90deg,#146c82,#147e70);color:#f2ffff;font-size:9px;font-weight:900;letter-spacing:.35px}
+.group-call-actions{display:flex;gap:6px;margin-top:6px}
+.group-call-actions button{flex:1;height:29px;border:1px solid #3c7583;border-radius:6px;background:#173b50;color:#d9f8ff;font-size:8px;font-weight:800}
+.group-call-actions button[hidden]{display:none}
+.group-call-status{font-size:7px;line-height:1.4;color:#89b6c4;margin-top:7px;min-height:10px}
